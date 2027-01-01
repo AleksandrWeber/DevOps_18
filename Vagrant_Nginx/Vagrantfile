@@ -1,0 +1,19 @@
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+
+  # Public network
+  config.vm.network "public_network"
+
+  # Install Nginx and change its listening port to 82
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update
+    apt-get install -y nginx
+    sed -i 's/listen 80 default_server;/listen 82 default_server;/g' /etc/nginx/sites-available/default
+    sed -i 's/listen \[::\]:80 default_server;/listen [::]:82 default_server;/g' /etc/nginx/sites-available/default
+    nginx -t
+    systemctl restart nginx
+    systemctl enable nginx
+  SHELL
+end
+
